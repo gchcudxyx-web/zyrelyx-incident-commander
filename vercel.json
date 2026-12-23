@@ -1,1 +1,1 @@
-{"functions":{"api/index.py":{"includeFiles":"{static/**,incident_commander/**,examples/**}"}},"rewrites":[{"source":"/(.*)","destination":"/api/index.py"}]}
+{"functions":{"api/*.py":{"includeFiles":"{static/**,incident_commander/**,examples/**}"}},"rewrites":[{"source":"/(.*)","destination":"/api/index.py"}]}
