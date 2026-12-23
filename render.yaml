@@ -1,0 +1,10 @@
+# Render free-tier blueprint (https://render.com) — deploy-ready, not deployed.
+services:
+  - type: web
+    name: incident-commander
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: "10000"
