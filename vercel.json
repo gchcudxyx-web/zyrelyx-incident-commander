@@ -1,1 +1,1 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","functions":{"api/index.py":{"includeFiles":"{static,incident_commander,examples}/**"}},"rewrites":[{"destination":"/api/index","source":"/(.*)"}]}
+{"rewrites":[{"source":"/(.*)","destination":"/api/index.py"}]}
