@@ -1,0 +1,498 @@
+{
+  "run_id": "run-c5d4f6e32d",
+  "scenario_id": "memory-leak",
+  "status": "resolved",
+  "severity": "SEV2",
+  "diagnosis": {
+    "code": "memory_leak",
+    "title": "Memory leak in current version under load",
+    "confidence": 0.88,
+    "evidence": [
+      "memory_utilization=0.94 and climbing",
+      "log: OutOfMemoryError in code added by current version",
+      "cpu=0.88, error_rate=0.11"
+    ],
+    "affected_service": "worker"
+  },
+  "events": [
+    {
+      "seq": 1,
+      "ts_ms": 1798029123772,
+      "agent": "orchestrator",
+      "kind": "state",
+      "message": "DETECTED: worker memory 94%, error_rate 11%, p95 1.6s during traffic surge",
+      "data": {
+        "scenario": "memory-leak",
+        "title": "Worker: memory leak under traffic surge (restart is not enough)"
+      }
+    },
+    {
+      "seq": 2,
+      "ts_ms": 1798029123772,
+      "agent": "triage",
+      "kind": "state",
+      "message": "TRIAGED: SEV2 declared from alert: worker memory 94%, error_rate 11%, p95 1.6s during traffic surge",
+      "data": {
+        "severity": "SEV2"
+      }
+    },
+    {
+      "seq": 3,
+      "ts_ms": 1798029123772,
+      "agent": "root-cause",
+      "kind": "observation",
+      "message": "query_logs returned evidence",
+      "data": {
+        "tool": "query_logs"
+      }
+    },
+    {
+      "seq": 4,
+      "ts_ms": 1798029123772,
+      "agent": "root-cause",
+      "kind": "observation",
+      "message": "query_metrics returned evidence",
+      "data": {
+        "tool": "query_metrics"
+      }
+    },
+    {
+      "seq": 5,
+      "ts_ms": 1798029123772,
+      "agent": "root-cause",
+      "kind": "diagnosis",
+      "message": "DIAGNOSED: Memory leak in current version under load (confidence 88%)",
+      "data": {
+        "code": "memory_leak",
+        "title": "Memory leak in current version under load",
+        "confidence": 0.88,
+        "evidence": [
+          "memory_utilization=0.94 and climbing",
+          "log: OutOfMemoryError in code added by current version",
+          "cpu=0.88, error_rate=0.11"
+        ],
+        "affected_service": "worker"
+      }
+    },
+    {
+      "seq": 6,
+      "ts_ms": 1798029123772,
+      "agent": "memory",
+      "kind": "recall",
+      "message": "Recalled 1 similar past incident(s)",
+      "data": {
+        "recalled": [
+          {
+            "diagnosis_code": "memory_leak",
+            "summary": "2026-10-02 worker OOM after cache change; restart only bought ~10 minutes, rollback was the real fix.",
+            "resolution": "rollback_deployment",
+            "outcome": "resolved"
+          }
+        ]
+      }
+    },
+    {
+      "seq": 7,
+      "ts_ms": 1798029123772,
+      "agent": "planner",
+      "kind": "plan",
+      "message": "PLANNED (attempt 1): restart_service, notify_team",
+      "data": {
+        "actions": [
+          {
+            "tool": "restart_service",
+            "args": {
+              "service": "worker",
+              "mode": "rolling"
+            },
+            "rationale": "Clear heap pressure with a rolling restart",
+            "risk": "low"
+          },
+          {
+            "tool": "notify_team",
+            "args": {
+              "channel": "#incidents"
+            },
+            "rationale": "Announce mitigation attempt",
+            "risk": "low"
+          }
+        ]
+      }
+    },
+    {
+      "seq": 8,
+      "ts_ms": 1798029123772,
+      "agent": "guardrail",
+      "kind": "review",
+      "message": "APPROVED restart_service (risk=medium)",
+      "data": {}
+    },
+    {
+      "seq": 9,
+      "ts_ms": 1798029123772,
+      "agent": "guardrail",
+      "kind": "review",
+      "message": "APPROVED notify_team (risk=low)",
+      "data": {}
+    },
+    {
+      "seq": 10,
+      "ts_ms": 1798029123772,
+      "agent": "guardrail",
+      "kind": "state",
+      "message": "GUARDED: 2/2 actions approved",
+      "data": {}
+    },
+    {
+      "seq": 11,
+      "ts_ms": 1798029123772,
+      "agent": "executor",
+      "kind": "state",
+      "message": "EXECUTING approved plan",
+      "data": {}
+    },
+    {
+      "seq": 12,
+      "ts_ms": 1798029123772,
+      "agent": "executor",
+      "kind": "tool_result",
+      "message": "restart_service -> worker restarted; heap already climbing again",
+      "data": {
+        "tool": "restart_service",
+        "args": {
+          "service": "worker",
+          "mode": "rolling"
+        },
+        "result": {
+          "effect": "worker restarted; heap already climbing again"
+        },
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 13,
+      "ts_ms": 1798029123772,
+      "agent": "executor",
+      "kind": "tool_result",
+      "message": "notify_team -> team notified in #incidents",
+      "data": {
+        "tool": "notify_team",
+        "args": {
+          "channel": "#incidents"
+        },
+        "result": {
+          "effect": "team notified in #incidents"
+        },
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 14,
+      "ts_ms": 1798029123772,
+      "agent": "verifier",
+      "kind": "state",
+      "message": "VERIFYING: still unhealthy (error_rate 0.068 >= 0.030; p95 1180ms >= 1000ms) -> REPLANNING",
+      "data": {
+        "failures": [
+          "error_rate 0.068 >= 0.030",
+          "p95 1180ms >= 1000ms"
+        ],
+        "metrics": {
+          "error_rate": 0.068,
+          "p95_latency_ms": 1180,
+          "cpu_utilization": 0.88,
+          "memory_utilization": 0.89,
+          "db_pool_utilization": 0.52
+        }
+      }
+    },
+    {
+      "seq": 15,
+      "ts_ms": 1798029123772,
+      "agent": "planner",
+      "kind": "plan",
+      "message": "PLANNED (attempt 2): scale_service, rollback_deployment, enable_rate_limit, notify_team",
+      "data": {
+        "actions": [
+          {
+            "tool": "scale_service",
+            "args": {
+              "service": "worker",
+              "by": 2
+            },
+            "rationale": "Spread load while removing the leak source",
+            "risk": "low"
+          },
+          {
+            "tool": "rollback_deployment",
+            "args": {
+              "service": "worker"
+            },
+            "rationale": "Leak lives in current version; rollback removes it",
+            "risk": "low"
+          },
+          {
+            "tool": "enable_rate_limit",
+            "args": {
+              "service": "worker"
+            },
+            "rationale": "Shed abusive traffic slice during recovery",
+            "risk": "low"
+          },
+          {
+            "tool": "notify_team",
+            "args": {
+              "channel": "#incidents"
+            },
+            "rationale": "Announce escalated mitigation",
+            "risk": "low"
+          }
+        ]
+      }
+    },
+    {
+      "seq": 16,
+      "ts_ms": 1798029123772,
+      "agent": "guardrail",
+      "kind": "review",
+      "message": "APPROVED scale_service (risk=low)",
+      "data": {}
+    },
+    {
+      "seq": 17,
+      "ts_ms": 1798029123772,
+      "agent": "guardrail",
+      "kind": "review",
+      "message": "APPROVED rollback_deployment (risk=medium)",
+      "data": {}
+    },
+    {
+      "seq": 18,
+      "ts_ms": 1798029123772,
+      "agent": "guardrail",
+      "kind": "review",
+      "message": "APPROVED enable_rate_limit (risk=medium)",
+      "data": {}
+    },
+    {
+      "seq": 19,
+      "ts_ms": 1798029123772,
+      "agent": "guardrail",
+      "kind": "review",
+      "message": "APPROVED notify_team (risk=low)",
+      "data": {}
+    },
+    {
+      "seq": 20,
+      "ts_ms": 1798029123772,
+      "agent": "guardrail",
+      "kind": "state",
+      "message": "GUARDED: 4/4 actions approved",
+      "data": {}
+    },
+    {
+      "seq": 21,
+      "ts_ms": 1798029123772,
+      "agent": "executor",
+      "kind": "state",
+      "message": "EXECUTING approved plan",
+      "data": {}
+    },
+    {
+      "seq": 22,
+      "ts_ms": 1798029123772,
+      "agent": "executor",
+      "kind": "tool_result",
+      "message": "scale_service -> worker scaled to 4 replicas; load spread",
+      "data": {
+        "tool": "scale_service",
+        "args": {
+          "service": "worker",
+          "by": 2
+        },
+        "result": {
+          "effect": "worker scaled to 4 replicas; load spread"
+        },
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 23,
+      "ts_ms": 1798029123772,
+      "agent": "executor",
+      "kind": "tool_result",
+      "message": "rollback_deployment -> worker rolled back to v1.9.2; leak source removed",
+      "data": {
+        "tool": "rollback_deployment",
+        "args": {
+          "service": "worker"
+        },
+        "result": {
+          "effect": "worker rolled back to v1.9.2; leak source removed"
+        },
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 24,
+      "ts_ms": 1798029123772,
+      "agent": "executor",
+      "kind": "tool_result",
+      "message": "enable_rate_limit -> edge rate limit enabled for abusive traffic slice",
+      "data": {
+        "tool": "enable_rate_limit",
+        "args": {
+          "service": "worker"
+        },
+        "result": {
+          "effect": "edge rate limit enabled for abusive traffic slice"
+        },
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 25,
+      "ts_ms": 1798029123772,
+      "agent": "executor",
+      "kind": "tool_result",
+      "message": "notify_team -> team notified in #incidents",
+      "data": {
+        "tool": "notify_team",
+        "args": {
+          "channel": "#incidents"
+        },
+        "result": {
+          "effect": "team notified in #incidents"
+        },
+        "attempt": 1
+      }
+    },
+    {
+      "seq": 26,
+      "ts_ms": 1798029123772,
+      "agent": "verifier",
+      "kind": "state",
+      "message": "VERIFYING: all golden signals within thresholds -> RESOLVED",
+      "data": {
+        "metrics": {
+          "error_rate": 0.008,
+          "p95_latency_ms": 540,
+          "cpu_utilization": 0.44,
+          "memory_utilization": 0.55,
+          "db_pool_utilization": 0.52
+        }
+      }
+    },
+    {
+      "seq": 27,
+      "ts_ms": 1798029123772,
+      "agent": "postmortem",
+      "kind": "state",
+      "message": "POSTMORTEM written",
+      "data": {
+        "postmortem": "Incident: Worker: memory leak under traffic surge (restart is not enough). Root cause: Memory leak in current version under load (confidence 88%). Outcome: resolved after 2 mitigation attempt(s). Final error_rate=0.008, p95=540ms. Follow-ups: add alert on the leading indicator, add regression test for the failure mode, review guardrail policy for this class."
+      }
+    }
+  ],
+  "metrics_history": [
+    {
+      "tick": 0,
+      "label": "incident detected",
+      "error_rate": 0.11,
+      "p95_latency_ms": 1600,
+      "cpu_utilization": 0.88,
+      "memory_utilization": 0.94,
+      "db_pool_utilization": 0.52
+    },
+    {
+      "tick": 1,
+      "label": "after restart_service",
+      "error_rate": 0.068,
+      "p95_latency_ms": 1180,
+      "cpu_utilization": 0.88,
+      "memory_utilization": 0.89,
+      "db_pool_utilization": 0.52
+    },
+    {
+      "tick": 2,
+      "label": "after notify_team",
+      "error_rate": 0.068,
+      "p95_latency_ms": 1180,
+      "cpu_utilization": 0.88,
+      "memory_utilization": 0.89,
+      "db_pool_utilization": 0.52
+    },
+    {
+      "tick": 2,
+      "label": "verification",
+      "error_rate": 0.068,
+      "p95_latency_ms": 1180,
+      "cpu_utilization": 0.88,
+      "memory_utilization": 0.89,
+      "db_pool_utilization": 0.52
+    },
+    {
+      "tick": 3,
+      "label": "after scale_service",
+      "error_rate": 0.038,
+      "p95_latency_ms": 830,
+      "cpu_utilization": 0.62,
+      "memory_utilization": 0.89,
+      "db_pool_utilization": 0.52
+    },
+    {
+      "tick": 4,
+      "label": "after rollback_deployment",
+      "error_rate": 0.012,
+      "p95_latency_ms": 540,
+      "cpu_utilization": 0.62,
+      "memory_utilization": 0.55,
+      "db_pool_utilization": 0.52
+    },
+    {
+      "tick": 5,
+      "label": "after enable_rate_limit",
+      "error_rate": 0.008,
+      "p95_latency_ms": 540,
+      "cpu_utilization": 0.44,
+      "memory_utilization": 0.55,
+      "db_pool_utilization": 0.52
+    },
+    {
+      "tick": 6,
+      "label": "after notify_team",
+      "error_rate": 0.008,
+      "p95_latency_ms": 540,
+      "cpu_utilization": 0.44,
+      "memory_utilization": 0.55,
+      "db_pool_utilization": 0.52
+    },
+    {
+      "tick": 6,
+      "label": "verification",
+      "error_rate": 0.008,
+      "p95_latency_ms": 540,
+      "cpu_utilization": 0.44,
+      "memory_utilization": 0.55,
+      "db_pool_utilization": 0.52
+    }
+  ],
+  "final_metrics": {
+    "error_rate": 0.008,
+    "p95_latency_ms": 540,
+    "cpu_utilization": 0.44,
+    "memory_utilization": 0.55,
+    "db_pool_utilization": 0.52
+  },
+  "attempts": 2,
+  "postmortem": "Incident: Worker: memory leak under traffic surge (restart is not enough). Root cause: Memory leak in current version under load (confidence 88%). Outcome: resolved after 2 mitigation attempt(s). Final error_rate=0.008, p95=540ms. Follow-ups: add alert on the leading indicator, add regression test for the failure mode, review guardrail policy for this class.",
+  "reasoning_provider": "deterministic (offline, no API key)",
+  "recalled_incidents": [
+    {
+      "diagnosis_code": "memory_leak",
+      "summary": "2026-10-02 worker OOM after cache change; restart only bought ~10 minutes, rollback was the real fix.",
+      "resolution": "rollback_deployment",
+      "outcome": "resolved"
+    }
+  ]
+}

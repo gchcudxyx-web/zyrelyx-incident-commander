@@ -1,0 +1,41 @@
+{
+  "id": "bad-deploy",
+  "title": "Checkout: error spike immediately after deploy v2.4.1",
+  "fault": "bad_deploy",
+  "affected_service": "checkout",
+  "alert": "checkout error_rate 34% starting 2 minutes after deploy v2.4.1",
+  "initial_metrics": {
+    "error_rate": 0.34,
+    "p95_latency_ms": 1500,
+    "cpu_utilization": 0.63,
+    "memory_utilization": 0.58,
+    "db_pool_utilization": 0.47
+  },
+  "services": {
+    "api": {
+      "version": "v3.2.0",
+      "previous_version": "v3.1.4",
+      "replicas": 4,
+      "restarts": 0
+    },
+    "checkout": {
+      "version": "v2.4.1",
+      "previous_version": "v2.3.9",
+      "replicas": 3,
+      "restarts": 0
+    },
+    "worker": {
+      "version": "v1.9.2",
+      "previous_version": "v1.9.1",
+      "replicas": 2,
+      "restarts": 0
+    }
+  },
+  "logs": [
+    "checkout INFO deploy v2.4.1 rollout complete",
+    "checkout ERROR NullPointerException at PricingEngine.applyDiscount (new in v2.4.1)",
+    "checkout ERROR 500 POST /checkout/confirm",
+    "api INFO upstream checkout returning 5xx"
+  ],
+  "flaky_tools": {}
+}

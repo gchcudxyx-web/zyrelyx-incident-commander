@@ -1,0 +1,43 @@
+{
+  "id": "db-pool-exhaustion",
+  "title": "Checkout API: database connection pool exhaustion",
+  "fault": "db_pool_exhaustion",
+  "affected_service": "api",
+  "alert": "api error_rate 18% and p95 2.4s for 5 minutes",
+  "initial_metrics": {
+    "error_rate": 0.18,
+    "p95_latency_ms": 2400,
+    "cpu_utilization": 0.55,
+    "memory_utilization": 0.6,
+    "db_pool_utilization": 0.98
+  },
+  "services": {
+    "api": {
+      "version": "v3.2.0",
+      "previous_version": "v3.1.4",
+      "replicas": 4,
+      "restarts": 0
+    },
+    "checkout": {
+      "version": "v2.3.9",
+      "previous_version": "v2.3.8",
+      "replicas": 3,
+      "restarts": 0
+    },
+    "worker": {
+      "version": "v1.9.2",
+      "previous_version": "v1.9.1",
+      "replicas": 2,
+      "restarts": 0
+    }
+  },
+  "logs": [
+    "api ERROR TimeoutError: connection pool exhausted (50/50 in use), wait queue 312",
+    "api WARN slow query checkout_summary took 2100ms",
+    "api ERROR request deadline exceeded while waiting for db connection",
+    "checkout INFO payment flow nominal"
+  ],
+  "flaky_tools": {
+    "notify_team": 1
+  }
+}
